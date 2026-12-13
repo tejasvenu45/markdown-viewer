@@ -1,5 +1,6 @@
-import 'highlight.js/styles/github.css';
+import './syntax.css';
 import './globals.css';
+import { themeStorageKey } from './theme';
 
 export const metadata = {
   title: 'Folio — Markdown Viewer',
@@ -7,5 +8,17 @@ export const metadata = {
 };
 
 export default function RootLayout({ children }) {
-  return <html lang="en"><body>{children}</body></html>;
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: `
+          try {
+            const theme = localStorage.getItem(${JSON.stringify(themeStorageKey)});
+            if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+          } catch {}
+        ` }} />
+      </head>
+      <body suppressHydrationWarning>{children}</body>
+    </html>
+  );
 }

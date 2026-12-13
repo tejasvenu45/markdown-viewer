@@ -1,11 +1,12 @@
 'use client';
 
-import { memo, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeHighlight from 'rehype-highlight';
 import { ArrowDownToLine, Columns2, Eye, FileCode2, FileUp, PenLine } from 'lucide-react';
 import { example } from './example';
+import { themeStorageKey } from './theme';
 
 const views = [
   ['edit', 'Editor', PenLine],
@@ -14,6 +15,38 @@ const views = [
 ];
 const remarkPlugins = [remarkGfm];
 const rehypePlugins = [rehypeHighlight];
+
+function ThemePicker() {
+  const [theme, setTheme] = useState('system');
+
+  useEffect(() => {
+    setTheme(document.documentElement.dataset.theme ?? 'system');
+  }, []);
+
+  function changeTheme(event) {
+    const nextTheme = event.target.value;
+    setTheme(nextTheme);
+    if (nextTheme === 'system') {
+      delete document.documentElement.dataset.theme;
+    } else {
+      document.documentElement.dataset.theme = nextTheme;
+    }
+    try {
+      if (nextTheme === 'system') localStorage.removeItem(themeStorageKey);
+      else localStorage.setItem(themeStorageKey, nextTheme);
+    } catch {
+      // The current page can still change themes when storage is unavailable.
+    }
+  }
+
+  return (
+    <select className="theme-picker" aria-label="Color theme" value={theme} onChange={changeTheme}>
+      <option value="system">System</option>
+      <option value="light">Light</option>
+      <option value="dark">Dark</option>
+    </select>
+  );
+}
 
 const Preview = memo(function Preview({ source }) {
   if (!source.trim()) return <p className="empty">Your preview will appear here.</p>;
@@ -62,6 +95,7 @@ export default function Home() {
         <div className="top-inner">
           <div className="brand"><span className="mark"><FileCode2 size={22} aria-hidden="true" /></span>Folio<span className="brand-description">Markdown viewer</span></div>
           <div className="actions">
+            <ThemePicker />
             <input ref={fileInput} type="file" hidden accept=".md,.markdown,.mdown,.mkd,.mkdn,.mdx,.txt"
               onChange={(event) => { openFile(event.target.files[0]); event.target.value = ''; }} />
             <button onClick={download}><ArrowDownToLine size={17} aria-hidden="true" /> Download</button>
